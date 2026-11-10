@@ -1,0 +1,14 @@
+# Large per-fold model weights (~850 MB) are not versioned the notebook re-uses the cached
+# predictions in results/ instead. GAN generators (needed to redraw Figure 16) and the app model are kept.
+checkpoints/*
+!checkpoints/gan_fold*.pt
+checkpoints_quick/
+results_quick/
+results/*/fold*.pkl
+data/
+*.log
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
+.venv/
+.idea/
