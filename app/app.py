@@ -1,12 +1,8 @@
 """
 Streamlit demonstrator for the CM4126 coursework: breast-ultrasound lesion classification.
-
 Upload a breast ultrasound image -> the app shows the predicted class (benign / malignant / normal)
 with temperature-calibrated probabilities and a Grad-CAM heat map.
-
-
 The model file app/model.pt is exported by section 4.10 of the notebook.
-
 Research demonstrator only - NOT a medical device.
 """
 import math
@@ -22,8 +18,7 @@ import torch.nn.functional as F
 from PIL import Image
 from torchvision import models as tvm
 
-# Started with plain `python app/app.py` (e.g. the IDE's Run button)? Re-launch through `streamlit run`,
-# because outside a Streamlit server st.stop() does nothing and the page cannot be shown.
+# Started with plain `python app/app.py` (e.g. the IDE's Run button)? Re-launch through `streamlit run`, because outside a Streamlit server st.stop() does nothing and the page cannot be shown
 if __name__ == "__main__":
     from streamlit import runtime
     if not runtime.exists():
@@ -37,12 +32,8 @@ MODEL_PATH = APP_DIR / "model.pt"
 IMG_SIZE = 224
 UNCERTAIN_BELOW = 0.6
 
-
-# ---------------------------------------------------------------------------
-# Model definition (mirrors build_model() in the notebook; weights come from model.pt)
-# ---------------------------------------------------------------------------
+# Model definition (mirrors build_model() in the notebook, weights come from model.pt)
 def build_model(name, n_classes=3):
-    """Return (model, Grad-CAM layer name, reshape mode) for the architectures used in the notebook."""
     if name in ("resnet50_sup", "resnet50_dino"):
         m = tvm.resnet50(weights=None)
         m.fc = nn.Sequential(nn.Dropout(0.3), nn.Linear(m.fc.in_features, n_classes))
@@ -69,10 +60,7 @@ def load_model():
     model.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in ckpt["state_dict"].items()})
     return model.eval(), cam_layer, reshape, ckpt
 
-
-# ---------------------------------------------------------------------------
 # Pre-processing and Grad-CAM
-# ---------------------------------------------------------------------------
 _clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
 
 
@@ -91,9 +79,8 @@ def preprocess(gray, ckpt):
     std = torch.tensor(ckpt["std"]).view(-1, 1, 1)
     return ((x - mean) / std)[None], small
 
-
+# Grad-CAM for the predicted class and returns (heat map in [0,1], logits)
 def grad_cam(model, layer_name, x, reshape=None):
-    """Grad-CAM for the predicted class; returns (heat map in [0,1], logits)."""
     store = {}
 
     def hook(_, __, out):
@@ -122,9 +109,7 @@ def overlay(gray, cam, alpha=0.45):
     return ((1 - alpha) * base + alpha * heat).astype(np.uint8)
 
 
-# ---------------------------------------------------------------------------
 # User interface
-# ---------------------------------------------------------------------------
 st.set_page_config(page_title="Breast Ultrasound Classifier", layout="wide")
 st.title("Breast ultrasound lesion classification")
 st.caption("CM4126 Computer Vision coursework · trained on Curated BUSI · research demonstrator, not a medical device")
@@ -146,7 +131,6 @@ with st.sidebar:
     use_t = st.checkbox("Calibrated probabilities (temperature scaling)", value=True)
 
 def find_examples():
-    """Example images from a local copy of Curated BUSI (same search paths as the notebook), if present."""
     for root in [APP_DIR.parent / "data" / "Curated BUSI", APP_DIR.parent.parent / "Curated BUSI",
                  APP_DIR.parent.parent.parent / "Curated BUSI"]:
         if (root / "images").is_dir():
